@@ -1,0 +1,69 @@
+name: cryptoforensics
+x-app: &app
+  build: .
+  environment:
+    RAILS_ENV: development
+    DATABASE_URL: postgresql://cf:cf_local_only@postgres:5432/cf
+    REDIS_URL: redis://redis:6379/0
+    DEMO_MODE: "true"
+    APP_HOST: localhost
+  volumes:
+    - evidence:/app/storage
+    - temp:/app/tmp
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: cf
+      POSTGRES_DB: cf
+      POSTGRES_PASSWORD: cf_local_only
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "cf"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7.4
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - queue:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  setup:
+    <<: *app
+    command: ["bundle", "exec", "rails", "db:migrate", "db:seed"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+  worker:
+    <<: *app
+    command: ["bundle", "exec", "sidekiq", "-r", "./config/environment.rb", "-c", "3"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+  maintenance:
+    <<: *app
+    command: ["sh", "-ec", "while true; do bundle exec ruby bin/maintenance; sleep 300; done"]
+    restart: on-failure
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+volumes:
+  database:
+  evidence:
+  temp:
+  queue:

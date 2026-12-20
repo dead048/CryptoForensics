@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+# Read-only verification of an isolated restored database and object directory.
+require_relative "../config/environment"
+abort "Set RESTORED_OBJECTS to the restored object root" if ENV["RESTORED_OBJECTS"].blank?
+root=Pathname.new(ENV.fetch("RESTORED_OBJECTS")).realpath
+[EvidenceItem, ReportExport].each do |klass|
+  klass.find_each do |item|
+    path=root.join(item.storage_key).realpath
+    abort "Invalid object path" unless path.to_s.start_with?(root.to_s+"/")
+    abort "Checksum mismatch: #{klass} #{item.id}" unless Digest::SHA256.file(path).hexdigest==item.sha256
+  end
+end
+Report.find_each do |report|
+  abort "Snapshot mismatch #{report.id}" unless Integrity.hash(report.snapshot)==report.sha256
+  abort "Review seal mismatch #{report.id}" if report.locked_at && Integrity.hash([report.sha256, report.reviews])!=report.seal
+end
+Organization.find_each do |org|
+  last=nil
+  AuditLog.where(organization_id:org.id).find_each do |row|
+    abort "Audit mismatch at #{row.id}" unless row.fingerprint==row.sha256 && row.previous==last
+    last=row.sha256
+  end
+end
+puts "#{EvidenceItem.count} evidence items, #{Report.count} snapshots, #{ReportExport.count} exports, #{AuditLog.count} audit events verified"

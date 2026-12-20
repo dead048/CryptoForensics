@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+# Run under the same environment as the worker, e.g. once every five minutes.
+require_relative "../config/environment"
+AnalysisRun.where(kind:%w[Trace Expansion],status:%w[Running Queued]).where("updated_at < ?",15.minutes.ago).find_each do |r|
+  c=r.dossier
+  c.with_lock do
+    r.reload
+    next unless c.active? && %w[Running Queued].include?(r.status) && r.updated_at<15.minutes.ago
+    r.update!(status:"Queued",updated_at:Time.current)
+    AuditLog.record(r.user,c,"Interrupted job requeued",r.id)
+    InvestigationJob.enqueue(r)
+  end
+end
+Dossier.where(status:%w[Active Locked]).find_each do |c|
+  next unless c.overdue?
+  c.with_lock do
+    next unless c.overdue? && c.status!="Archived"
+    next if c.runs.where(status:%w[Running Queued Paused]).exists?
+    admin=User.find_by(organization_id:c.organization_id,role:"Administrator",active:true)
+    next unless admin
+    c.update!(status:"Archived",archived_at:Time.current,locked_at:c.locked_at || Time.current)
+    AuditLog.record(admin,c,"Automatic retention archive",c.id,{due:c.review_due,source:"bin/maintenance"})
+  end
+end

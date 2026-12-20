@@ -1,0 +1,28 @@
+#!/usr/bin/env ruby
+require "json"
+routes={}
+def route(routes, path, verbs)
+  params=path.scan(/\{(\w+)\}/).flatten.map{|key|{name:key,in:"path",required:true,schema:{type:"string"}}}
+  routes[path]||={}
+  verbs.split.each do |verb|
+    op={summary:verb.upcase+" "+path,parameters:params.dup,responses:{"200"=>{description:"JSON envelope or authorized binary attachment"},"default"=>{description:"Structured error envelope"}}}
+    if verb=="post"
+      op[:parameters]<<{name:"X-CSRF-Token",in:"header",required:true,schema:{type:"string"}}
+      op[:requestBody]={content:{"application/json"=>{schema:{type:"object",additionalProperties:true}}}}
+    else
+      %w[page per_page q sort order].each{|key|op[:parameters]<<{name:key,in:"query",schema:{type:"string"}}}
+    end
+    routes[path][verb]=op
+  end
+end
+%w[session workspace cases users organizations memberships providers audit-log evaluation].each{|path|route(routes,"/"+path,"get")}
+%w[login logout demo forgot invite reset enroll confirm disable].each{|op|route(routes,"/session/"+op,"post")}
+%w[cases evaluation].each{|path|route(routes,"/"+path,"post")}
+%w[users organization labels risk-models analysis-rules audit-log system-health providers].each{|k|route(routes,"/admin/"+k,k=="system-health" ? "get" : "get post")}
+route(routes,"/evaluation/{id}","get")
+prefix="/cases/{caseId}"
+route(routes,prefix,"get")
+%w[members seeds transactions transactions/{txid} blocks addresses addresses/{address} artifacts graph evidence custody notes osint accounts reports reports/{reportId} findings clusters risk-scores analysis traces runs runs/{runId} runs/{runId}/paths runs/{runId}/snapshot].each{|k| route(routes,prefix+"/"+k,"get")}
+%w[members seeds intake expand correlate accounts accounts/request accounts/{id}/disclose accounts/{id}/review retention settings evidence evidence/{fileId} export verify preview import tags notes osint reports reports/{reportId}/review reports/{reportId}/export findings/{findingId} clusters/{edgeId} analysis traces runs runs/{runId}].each{|k|route(routes,prefix+"/"+k,"post")}
+doc={openapi:"3.0.3",info:{title:"CryptoForensics",version:"1.2.0",description:"Same-origin investigation API. See API.md for parameters and policies."},servers:[{url:"/api/v1"}],paths:routes,components:{securitySchemes:{cookieAuth:{type:"apiKey",in:"cookie",name:"_cf"}}}}
+File.write(File.expand_path("../docs/openapi.json",__dir__),JSON.pretty_generate(doc)+"\n")

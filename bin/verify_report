@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+require_relative "../config/environment"
+abort "Usage: bin/verify_report report.json [trusted-public-key.pem]" unless ARGV.length.between?(1,2)
+r=JSON.parse(File.binread(ARGV[0]))
+abort "Snapshot digest mismatch" unless Integrity.hash(r.fetch("snapshot"))==r.fetch("sha256")
+abort "No valid approval" unless r["status"]=="Approved" && r["locked_at"] && r["reviews"].last["decision"]=="Approved" && Integrity.hash([r["sha256"],r["reviews"]])==r["seal"]
+if r["signature"] || ARGV[1]
+  abort "Provide an independent trusted public key" unless ARGV[1]
+  key=OpenSSL::PKey.read(File.binread(ARGV[1]))
+  abort "Missing or invalid signature" unless r["signature"] && ApprovalSignature.valid?(r["seal"],r["signature"],key)
+  puts "Approval signature, snapshot and reviews verified"
+else
+  puts "Snapshot and review digests match. The approval has no independent signature."
+end

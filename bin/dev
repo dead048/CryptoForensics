@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ -x ../scratch/runtime/bin/ruby && -d ../scratch/pg && $PWD == /workspace/CryptoForensics ]]; then
+  export PATH=/workspace/scratch/runtime/bin:$PATH HOME=/workspace/scratch LD_LIBRARY_PATH=/workspace/scratch/runtime/lib
+  if [[ ${RAILS_ENV:-development} == development ]]; then
+    export DATABASE_URL="${DATABASE_URL:-postgresql://127.0.0.1:5432/cf_workspace}" REDIS_URL="${REDIS_URL:-redis://127.0.0.1:6379/6}"
+  fi
+  pg=/workspace/scratch/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl
+  ruby -rpg -e 'PG.connect("postgresql://127.0.0.1:5432/postgres").close' 2>/dev/null || "$pg" -D /workspace/scratch/pg -l /workspace/scratch/pg.log -o "-h 127.0.0.1 -k /workspace/scratch" start
+  redis-cli ping >/dev/null 2>&1 || redis-server --bind 127.0.0.1 --daemonize yes --dir /workspace/scratch --logfile /workspace/scratch/redis-server.log
+fi
+bundle exec sidekiq -r ./config/environment.rb -c 3 &
+worker=$!
+trap 'kill -TERM "$worker" 2>/dev/null || true' EXIT
+bundle exec puma -b "tcp://0.0.0.0:${PORT:-3000}"

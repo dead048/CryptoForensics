@@ -1,0 +1,25 @@
+#!/usr/bin/env ruby
+require "io/console"
+require_relative "../config/environment"
+abort "Disable the demo first" if CryptoForensics::DEMO
+abort "An organization already exists. Use invitations." if Organization.exists?
+def read_field(prompt)
+  print "#{prompt} "
+  answer=STDIN.gets.to_s.strip
+  abort "Required value missing" if answer.empty?
+  answer
+end
+abort "Run at a private terminal" unless STDIN.tty?
+organization=read_field("Organization name")
+jurisdiction=read_field("Jurisdiction")
+name=read_field("Administrator name")
+email=read_field("Administrator email").downcase
+print "Password (12–72 characters) "
+password=STDIN.noecho(&:gets).to_s.chomp
+puts
+Organization.transaction do
+  org=Organization.create!(name:organization,slug:organization.parameterize,jurisdiction:,settings:{providers:%w[Import Mempool Blockstream]})
+  user=User.create!(name:,email:,password:,organization:org,role:"Administrator")
+  AuditLog.record(user,nil,"Initial administrator created",user.id)
+end
+puts "Administrator created."

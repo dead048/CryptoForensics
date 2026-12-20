@@ -1,0 +1,149 @@
+{
+  "version": "four-payments-training-1",
+  "seed": "bc1qq8tc0qcmr0xztgaddf8f9ce6sptecs4r7v4mjn",
+  "clusters": [],
+  "change": [
+    "bc1qju9ky3un6u4fe4eth4psdygxaz9zu28jettkyv",
+    "bc1qkx8kwfsqmgz84qkdrkngv5k6pckzk86m588vrt",
+    "bc1q84j8c8jk89lrd7wyvahhmqtucxf6dnln8ldwd5"
+  ],
+  "transactions": [
+    "14bb652558b1cd18c55af41abb7a7520906b1c31625a62468a35e6e1a93dc41b",
+    "582a6db3cf402b18b3147d2bc8f67071fef5f1b3fca2acfb86962d168248cd73",
+    "cc14138fc5f99305efd874f5f6554536d57b2379f8fe76fb348db2722bf97cb0",
+    "ea08f54d5bed236dd463d2475a9c93756769facf35d7ef88bea1635b43157eda"
+  ],
+  "ledger": [
+    {
+      "txid": "14bb652558b1cd18c55af41abb7a7520906b1c31625a62468a35e6e1a93dc41b",
+      "vin": [
+        {
+          "txid": "fe8dd91ddd741fbc11d557b568c41381cef2a6c6677c2a4142cfec7fbae5743c",
+          "vout": 0,
+          "prevout": {
+            "scriptpubkey_address": "bc1q7uqzqkljmgm57twd5v5udumkt5gyqtjlrhld8g",
+            "value": 1285001000,
+            "scriptpubkey_type": "v0_p2wpkh"
+          }
+        }
+      ],
+      "vout": [
+        {
+          "scriptpubkey_address": "bc1qq8tc0qcmr0xztgaddf8f9ce6sptecs4r7v4mjn",
+          "value": 1285000000,
+          "scriptpubkey_type": "v0_p2wpkh"
+        }
+      ],
+      "fee": 1000,
+      "size": 199,
+      "status": {
+        "confirmed": true,
+        "block_height": 926000,
+        "block_hash": "3f6da117a8f9fe9443fa36f6e857d5aa172a433bb960b76e33958f596e097889",
+        "block_time": 1778547600
+      }
+    },
+    {
+      "txid": "582a6db3cf402b18b3147d2bc8f67071fef5f1b3fca2acfb86962d168248cd73",
+      "vin": [
+        {
+          "txid": "14bb652558b1cd18c55af41abb7a7520906b1c31625a62468a35e6e1a93dc41b",
+          "vout": 0,
+          "prevout": {
+            "scriptpubkey_address": "bc1qq8tc0qcmr0xztgaddf8f9ce6sptecs4r7v4mjn",
+            "value": 1285000000,
+            "scriptpubkey_type": "v0_p2wpkh"
+          }
+        }
+      ],
+      "vout": [
+        {
+          "scriptpubkey_address": "bc1q24uwfju5wr7m73h8acnamv5cage5yqp4v2n99p",
+          "value": 825000000,
+          "scriptpubkey_type": "v0_p2wpkh"
+        },
+        {
+          "scriptpubkey_address": "bc1qju9ky3un6u4fe4eth4psdygxaz9zu28jettkyv",
+          "value": 459999000,
+          "scriptpubkey_type": "v0_p2wpkh"
+        }
+      ],
+      "fee": 1000,
+      "size": 230,
+      "status": {
+        "confirmed": true,
+        "block_height": 926001,
+        "block_hash": "32979a4adf1794995b1f46c6c81e0f528048ec2f0e09adff86baf97a56bae16d",
+        "block_time": 1778548200
+      }
+    },
+    {
+      "txid": "cc14138fc5f99305efd874f5f6554536d57b2379f8fe76fb348db2722bf97cb0",
+      "vin": [
+        {
+          "txid": "582a6db3cf402b18b3147d2bc8f67071fef5f1b3fca2acfb86962d168248cd73",
+          "vout": 0,
+          "prevout": {
+            "scriptpubkey_address": "bc1q24uwfju5wr7m73h8acnamv5cage5yqp4v2n99p",
+            "value": 825000000,
+            "scriptpubkey_type": "v0_p2wpkh"
+          }
+        }
+      ],
+      "vout": [
+        {
+          "scriptpubkey_address": "bc1qncrkh6586vp2ntwlwx05dej7e9mxdzypyzk36f",
+          "value": 620000000,
+          "scriptpubkey_type": "v0_p2wpkh"
+        },
+        {
+          "scriptpubkey_address": "bc1qkx8kwfsqmgz84qkdrkngv5k6pckzk86m588vrt",
+          "value": 204999000,
+          "scriptpubkey_type": "v0_p2wpkh"
+        }
+      ],
+      "fee": 1000,
+      "size": 230,
+      "status": {
+        "confirmed": true,
+        "block_height": 926002,
+        "block_hash": "92f98086a6e0ea63dccc1c9a65ac5ec668c9d9b703e40d32796380aa61464b23",
+        "block_time": 1778548800
+      }
+    },
+    {
+      "txid": "ea08f54d5bed236dd463d2475a9c93756769facf35d7ef88bea1635b43157eda",
+      "vin": [
+        {
+          "txid": "582a6db3cf402b18b3147d2bc8f67071fef5f1b3fca2acfb86962d168248cd73",
+          "vout": 1,
+          "prevout": {
+            "scriptpubkey_address": "bc1qju9ky3un6u4fe4eth4psdygxaz9zu28jettkyv",
+            "value": 459999000,
+            "scriptpubkey_type": "v0_p2wpkh"
+          }
+        }
+      ],
+      "vout": [
+        {
+          "scriptpubkey_address": "bc1qkx8kwfsqmgz84qkdrkngv5k6pckzk86m588vrt",
+          "value": 160000000,
+          "scriptpubkey_type": "v0_p2wpkh"
+        },
+        {
+          "scriptpubkey_address": "bc1q84j8c8jk89lrd7wyvahhmqtucxf6dnln8ldwd5",
+          "value": 299998000,
+          "scriptpubkey_type": "v0_p2wpkh"
+        }
+      ],
+      "fee": 1000,
+      "size": 230,
+      "status": {
+        "confirmed": true,
+        "block_height": 926003,
+        "block_hash": "efffcb54ed2f9d3a8ab63b3dc101cc0fcbf970ee305a0dcca8b06bf5dd3c7152",
+        "block_time": 1778549400
+      }
+    }
+  ]
+}

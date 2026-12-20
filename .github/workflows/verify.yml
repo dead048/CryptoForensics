@@ -1,0 +1,43 @@
+name: verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: development
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+      redis:
+        image: redis:7.4
+        ports: ["6379:6379"]
+    env:
+      RAILS_ENV: test
+      DEMO_MODE: "true"
+      TEST_DATABASE_URL: postgresql://postgres:development@127.0.0.1:5432/cryptoforensics_test
+      REDIS_URL: redis://127.0.0.1:6379/9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm run check && npm run build
+      - run: npx prettier --check web e2e && find app db spec config -name '*.rb' -print0 | xargs -0 -n1 ruby -c
+      - run: bundle exec rails db:create db:migrate db:seed && bundle exec rspec
+      - run: |
+          npx playwright install --with-deps chromium
+          export CHROMIUM_PATH=$(node -p "require('playwright').chromium.executablePath()")
+          PORT=3012 bin/dev &
+          curl --retry 20 --retry-connrefused --retry-delay 2 -f http://127.0.0.1:3012/ready
+          npm run e2e
+      - run: npm audit --omit=dev --audit-level=high
+      - run: gem install bundler-audit && bundle-audit check --update

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Run on a trusted backup host during a write freeze.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${DATABASE_URL:?set DATABASE_URL}" "${BACKUP_ROOT:?set BACKUP_ROOT to an encrypted destination}"
+umask 077
+target="$(realpath "$BACKUP_ROOT")/cf-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$target/objects"
+pg_dump --format=custom --no-owner --file="$target/workspace.dump" "$DATABASE_URL"
+if [[ -n "${STORAGE_BUCKET:-}" ]]; then
+ args=()
+ if [[ -n "${STORAGE_ENDPOINT:-}" ]]; then args+=(--endpoint-url "$STORAGE_ENDPOINT"); fi
+ aws "${args[@]}" s3 sync "s3://$STORAGE_BUCKET/" "$target/objects/"
+else
+ cp -a "storage/${RAILS_ENV:-development}/." "$target/objects/"
+fi
+(cd "$target"; find objects workspace.dump -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS; sha256sum --check --quiet SHA256SUMS)
+printf 'Backup written to %s\n' "$target"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p tmp storage log
+bundle install
+npm ci
+npm run build
+bundle exec rails db:create db:migrate db:seed
+if [[ "${1:-}" != "--no-start" ]]; then exec bin/dev; fi

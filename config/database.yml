@@ -1,0 +1,13 @@
+default: &default
+  adapter: postgresql
+  pool: 12
+  url: <%= ENV.fetch("DATABASE_URL", "postgresql://127.0.0.1:5432/cryptoforensics_#{Rails.env}") %>
+development:
+  <<: *default
+test:
+  <<: *default
+  url: <%= ENV.fetch("TEST_DATABASE_URL","postgresql://127.0.0.1:5432/cryptoforensics_test") %>
+staging:
+  <<: *default
+production:
+  <<: *default
